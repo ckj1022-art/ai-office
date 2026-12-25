@@ -5066,12 +5066,15 @@ function makePerson(a) {
   j.wand = grp(j.foreR, 0, -.15, .02); k.cyl(.007, .01, .5, '#b9824a', 0, -.2, .02, 8); k.cyl(.003, .003, .2, '#ffffff', 0, -.53, .02, 6); k.sph(.035, '#e35d4d', 0, -.63, .02); [-1, 0, 1].forEach(q => k.sph(1, ['#f1cd62', '#7ac65c', '#4b7fd0'][q + 1], q * .03, -.7, .02, [.018, .06, .008], [0, 0, q * .4])); j.wand.add(k.mesh()); j.wand.visible = false;
   j.stamp = grp(j.foreR, 0, -.17, .03); if (id === 'ray') { k.cyl(.03, .024, .1, '#8a4b32', 0, .02, 0, 16); k.sph(.036, '#a35a3c', 0, .08, 0); k.cyl(.05, .05, .035, '#c4372f', 0, -.05, 0, 20); j.stamp.add(k.mesh()); } j.stamp.visible = false;
   j.finger = grp(j.foreR, 0, -.17, 0); if (id === 'ray') { k.cap(.021, .035, L.skin, .012, -.038, 0, [0, 0, .12]); [.068, .043, .018, -.006].forEach((y, n) => k.cap(.0145, .046 - n * .003, blend(L.skin, '#d99b76', n % 2 * .25), 0, y, -.046, [0, 0, Math.PI / 2])); j.finger.add(k.mesh()); } j.finger.visible = false;
+  // 老闆巡邏用的紙捲：白紙捲成一根，兩頭有一圈影子
+  j.roll = grp(j.foreR, 0, -.15, 0); if (id === 'ray') { k.cyl(.036, .036, .7, '#fffdf7', 0, -.34, .02, 14); [-.01, -.68].forEach(y => k.cyl(.036, .036, .022, '#d8d0bd', 0, y, .02, 14)); j.roll.add(k.mesh()); } j.roll.visible = false;
   return { root, j };
 }
 const POSE = { // 各動作的關節目標：[左臂x,左臂z,左前臂x, 右臂x,右臂z,右前臂x, 大腿x, 小腿x, 身體x, 頭x]
   stand: [0, -.1, -.12, 0, .1, -.12, 0, 0, 0, 0], type: [-.62, .1, -1.0, -.62, -.1, -1.0, -1.5, 1.5, .08, .06], sofa: [-.3, -.12, -.9, -.5, .15, -1.3, -1.45, 1.3, -.12, .06],
   sleep: [-1.35, .55, -.7, -1.35, -.55, -.7, -1.5, 1.5, .62, .28], sitidle: [-.35, -.1, -.6, -.35, .1, -.6, -1.5, 1.5, 0, 0], call: [0, -.12, -.15, -.25, 2.55, -.1, 0, 0, 0, -.05], carry: [-.75, .12, -.75, -.75, -.12, -.75, 0, 0, 0, 0],
-  playcat: [0, -.1, -.3, -.95, .05, -.35, 0, 0, .2, .2], birdhand: [0, -.1, -.12, -1.45, .02, -.2, 0, 0, -.03, -.12], stampup: [-.55, .1, -.9, -2.3, -.15, -.7, -1.5, 1.5, -.08, 0], stampdown: [-.55, .1, -.9, -.85, -.22, -.45, -1.5, 1.5, .2, .16], point: [-.45, .1, -1.0, -1.5, -.15, -1.45, -1.5, 1.5, -.06, -.08], sitdrink: [-.4, .05, -.8, -.75, .05, -1.35, -1.5, 1.5, -.05, 0], take: [-.75, .12, -.75, -.75, -.12, -.75, 0, 0, .05, .1], cheer: [0, -2.5, -.15, 0, 2.5, -.15, 0, 0, 0, -.12], drink: [0, -.1, -.12, -.75, .05, -1.35, 0, 0, 0, 0], reach: [-1.0, .1, -.5, -1.2, -.1, -.4, 0, 0, .05, 0], feed: [0, -.1, -.12, -1.75, -.05, -.35, 0, 0, 0, -.15]
+  playcat: [0, -.1, -.3, -.95, .05, -.35, 0, 0, .2, .2], birdhand: [0, -.1, -.12, -1.45, .02, -.2, 0, 0, -.03, -.12], stampup: [-.55, .1, -.9, -2.3, -.15, -.7, -1.5, 1.5, -.08, 0], stampdown: [-.55, .1, -.9, -.85, -.22, -.45, -1.5, 1.5, .2, .16], point: [-.45, .1, -1.0, -1.5, -.15, -1.45, -1.5, 1.5, -.06, -.08], sitdrink: [-.4, .05, -.8, -.75, .05, -1.35, -1.5, 1.5, -.05, 0], take: [-.75, .12, -.75, -.75, -.12, -.75, 0, 0, .05, .1], cheer: [0, -2.5, -.15, 0, 2.5, -.15, 0, 0, 0, -.12], drink: [0, -.1, -.12, -.75, .05, -1.35, 0, 0, 0, 0], reach: [-1.0, .1, -.5, -1.2, -.1, -.4, 0, 0, .05, 0], feed: [0, -.1, -.12, -1.75, -.05, -.35, 0, 0, 0, -.15],
+  whackup: [0, -.1, -.12, -2.7, -.1, -.35, 0, 0, -.06, -.04], whackdown: [0, -.1, -.12, -2.0, -.08, -.3, 0, 0, .1, .12] // 老闆舉起紙捲、敲下去
 };
 class Person {
   constructor(a, i) {
@@ -5081,6 +5084,7 @@ class Person {
   }
   // 請假：人不在，只留座位上的名牌
   away() { this.o.visible = false; this.act = 'away'; this.state = '請假中'; this.dot.style.background = STATES['請假中'].dot; this.nm.textContent = this.a.name + '　請假中'; this.say.textContent = ''; lamps[this.a.id].color.set('#4a4c66'); }
+  hit(line) { this.bonk = .7; this.flash = { txt: line, t: this.t + 2.6 }; } // 被老闆的紙捲敲到頭
   setState(d) { this.task = d.task || ''; if (d.state !== this.state) { this.state = d.state; this.fresh = true; this.plan = null; } }
   choose() {
     if (this.fetch) { this.fetch = false; return { ...SIDE(this.i), act: 'take', t: 7 }; }
@@ -5112,12 +5116,13 @@ class Person {
     const P = [...POSE[act]], T0 = this.t; let bob = 0;
     if (walking && !this.w.hop) { const s = Math.sin(T0 * 9.5); this.swing = s; if (act !== 'carry') { P[0] = s * .6; P[3] = -s * .6; } bob = Math.abs(Math.cos(T0 * 9.5)) * .028; } else this.swing = 0;
     if (!calm) { if (act === 'type') { P[2] += Math.sin(T0 * 17) * .13; P[5] += Math.sin(T0 * 15 + 2) * .13; P[9] += Math.sin(T0 * .7) * .06; } if (act === 'call') P[4] += Math.sin(T0 * 8) * .28; if (act === 'cheer') { bob = Math.abs(Math.sin(T0 * 6.5)) * .16; P[1] += Math.sin(T0 * 13) * .15; P[4] -= Math.sin(T0 * 13) * .15; } if (act === 'drink') P[5] += Math.sin(T0 * 1.3) > .4 ? -.65 : 0; if (act === 'playcat') { P[3] += Math.sin(T0 * 3.2) * .28; P[4] += Math.sin(T0 * 2.3) * .3; } if (act === 'sitdrink' || act === 'sofa') { const sip = Math.sin(T0 * 1.1 + this.i) > .45; if (sip) { P[3] -= .22; P[5] -= .62; P[9] -= .1; } } if (act === 'reach') P[3] += Math.sin(T0 * 3) * .25; if (act === 'feed') P[5] += Math.sin(T0 * 6) * .2; }
-    const k = Math.min(1, dt * (act === 'stampdown' ? 26 : 9)), C = this.cur; for (let i = 0; i < 10; i++) C[i] = lerp(C[i], P[i], k);
+    const k = Math.min(1, dt * (act === 'stampdown' || act === 'whackdown' ? 26 : 9)), C = this.cur; for (let i = 0; i < 10; i++) C[i] = lerp(C[i], P[i], k);
     j.armL.rotation.set(C[0], 0, C[1]); j.foreL.rotation.x = C[2]; j.armR.rotation.set(C[3], 0, C[4]); j.foreR.rotation.x = C[5];
     const sw = this.swing * .62; j.legL.rotation.x = C[6] - sw; j.legR.rotation.x = C[6] + sw; j.shinL.rotation.x = C[7] + Math.max(0, sw) * .9; j.shinR.rotation.x = C[7] + Math.max(0, -sw) * .9;
     j.body.rotation.x = C[8]; j.body.position.y = .42 + bob; const br = calm ? 0 : Math.sin(T0 * (act === 'sleep' ? 1.5 : 2.2)); j.body.scale.set(1, 1 + br * .012, 1); j.legL.position.y = j.legR.position.y = .42 + (act === 'cheer' ? bob : 0);
     j.head.rotation.x = C[9]; j.head.rotation.z = act === 'sleep' ? .22 : Math.sin(T0 * .8) * .04; j.head.rotation.y = act === 'stand' && !walking || act === 'sofa' || act === 'sitidle' || act === 'sitdrink' && !this.boss ? Math.sin(T0 * .5 + this.i) * .4 : 0;
-    const shut = act === 'sleep' || act === 'cheer' || (T0 + this.i) % 4.3 < .13; j.eyes.visible = !shut; j.shut.visible = shut; const lau = act === 'cheer' || act === 'call' || act === 'playcat' || act === 'birdhand'; j.laugh.visible = lau; j.smile.visible = !lau; j.paper.visible = act === 'carry' || act === 'take'; j.cup.visible = act === 'drink' || act === 'sofa' || act === 'sitdrink'; j.wand.visible = act === 'playcat'; j.stamp.visible = act === 'stampup' || act === 'stampdown'; j.finger.visible = act === 'point'; if (this.boss) return this.bossTag();
+    if (this.bonk > 0) this.bonk -= dt; const bk = this.bonk > 0 ? (this.bonk / .7) ** 2 : 0; j.head.scale.set(1 + bk * .14, 1 - bk * .22, 1 + bk * .14); j.head.rotation.x += bk * .3; // 被敲：頭扁一下再彈回來
+    const shut = this.bonk > 0 || act === 'sleep' || act === 'cheer' || (T0 + this.i) % 4.3 < .13; j.eyes.visible = !shut; j.shut.visible = shut; const lau = act === 'cheer' || act === 'call' || act === 'playcat' || act === 'birdhand'; j.laugh.visible = lau; j.smile.visible = !lau; j.paper.visible = act === 'carry' || act === 'take'; j.cup.visible = act === 'drink' || act === 'sofa' || act === 'sitdrink'; j.wand.visible = act === 'playcat'; j.stamp.visible = act === 'stampup' || act === 'stampdown'; j.finger.visible = act === 'point'; if (this.boss) return this.bossTag();
     // 名牌與對話框
     const st = this.state || '尚未回報'; this.dot.style.background = STATES[st].dot; this.el.classList.toggle('need', st === '需要你'); lamps[this.a.id].color.set(st === '尚未回報' ? '#6d6f8c' : STATES[st].dot);
     const nm = this.a.name + ({ '已完成': this.act === 'walk' || this.act === 'cheer' ? '' : '　做完了', '待命': '　可以派工', '尚未回報': '　還沒回報', '格式有誤': '　格式有誤' }[st] || ''); if (this.nm.textContent !== nm) this.nm.textContent = nm;
@@ -5129,13 +5134,44 @@ class Person {
 const sealTex = (t, c) => canvasTex(256, 256, g => { g.translate(128, 128); g.rotate(-.18); g.fillStyle = 'rgba(255,253,247,.94)'; g.beginPath(); g.arc(0, 0, 116, 0, 7); g.fill(); g.strokeStyle = g.fillStyle = c; g.lineWidth = 13; g.beginPath(); g.arc(0, 0, 106, 0, 7); g.stroke(); g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 89, 0, 7); g.stroke(); g.font = '900 74px "Microsoft JhengHei","Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, 4); });
 const sealM = { ok: sealTex('通過', '#d1322b'), no: sealTex('退回', '#4a5688') }, seal = new T.Sprite(new T.SpriteMaterial({ map: sealM.ok, transparent: true, depthTest: false, toneMapped: false })); seal.renderOrder = 20; seal.visible = false; scene.add(seal);
 class Boss extends Person {
-  constructor() { super({ id: 'ray', name: 'Ray', color: '#2d3358', desk: [BOSS.x, BOSS.z - .74 + .82] }, 0); this.boss = true; this.state = '待命'; this.seat.y = BY - .12; this.o.position.set(this.seat.x, BY - .12, this.seat.z); this.sealT = 9; this.auto = 4; this.o.scale.setScalar(1.4); }
-  choose() { const n = this.last; return { ...this.seat, act: n === 'type' ? 'sitdrink' : 'type', t: n === 'type' ? rnd(4, 7) : rnd(9, 16) }; }
-  sign(ok = true) { this.ok = ok; this.steps = [['stampup', .5], ['stampdown', .55], ['stampup', .3], ['point', 2.2]]; this.next(); }
-  next() { const n = this.steps && this.steps.shift(); if (!n) { this.steps = null; this.plan = null; return; } this.plan = { ...this.seat, act: n[0], t: 99 }; this.left = n[1]; this.wait = 99; this.second = false; this.w.go = this.plan; if (n[0] === 'stampdown') this.sealT = -.16; }
+  constructor() { super({ id: 'ray', name: 'Ray', color: '#2d3358', desk: [BOSS.x, BOSS.z - .74 + .82] }, 0); this.boss = true; this.state = '待命'; this.seat.y = BY - .12; this.o.position.set(this.seat.x, BY - .12, this.seat.z); this.sealT = 9; this.auto = 4; this.roam = rnd(12, 20); this.o.scale.setScalar(1.4); }
+  choose() { if (this.patrol) return this.patrolGoal(); const n = this.last; return { ...this.seat, act: n === 'type' ? 'sitdrink' : 'type', t: n === 'type' ? rnd(4, 7) : rnd(9, 16) }; }
+  // 巡邏：常常離開座位，拿紙捲去敲某個員工的頭（需要你的人已經站在老闆旁邊，不敲）
+  startPatrol() {
+    const pool = people.filter(p => !p.a.leave && p.o.visible && p.state !== '需要你');
+    if (!pool.length) { this.roam = 10; return; }
+    this.patrol = { p: pick(pool), tm: 0 }; this.plan = null; this.flash = { txt: pick(['我去看看大家…', '巡一下', '誰在摸魚？']), t: this.t + 2.5 };
+  }
+  // 走到員工旁邊：從自己這一側靠近，碰到家具就換個角度
+  patrolGoal() {
+    const q = this.patrol.p.o.position, me = this.o.position, a0 = Math.atan2(me.x - q.x, me.z - q.z), R = 1.0;
+    const at = a => { const x = q.x + Math.sin(a) * R, z = q.z + Math.cos(a) * R; return { x, z, face: Math.atan2(q.x - x, q.z - z), act: 'stand', t: 1e9, whack: true, tx: q.x, tz: q.z }; };
+    for (const d of [0, .5, -.5, 1, -1, 1.6, -1.6, 2.2, -2.2, Math.PI]) { const g = at(a0 + d); if (!hitR(g.x, g.z, .2)) return g; }
+    return at(a0);
+  }
+  endPatrol() { this.patrol = this.spot = this.steps = this.plan = null; this.roam = demo ? rnd(8, 14) : rnd(20, 40); }
+  whack() {
+    const P = this.patrol, q = P.p.o.position, me = this.o.position, s = P.p.state;
+    this.spot = { x: me.x, z: me.z, y: 0, face: Math.atan2(q.x - me.x, q.z - me.z) }; P.p.wait = Math.max(P.p.wait, 2.6); // 被敲的人先別走開
+    P.line = pick({ '執行中': ['唉唷！我有在做啦', '痛…馬上好', '在趕了在趕了'], '已完成': ['我做完了啊！', '冤枉啊老闆'], '待命': ['痛！我在等工作啦', '派工作給我嘛'], '尚未回報': ['哇！我醒了'] }[s] || ['唉唷！']);
+    this.flash = { txt: { '執行中': '動作快一點！', '已完成': '做完就去找事做！', '待命': '不要發呆！', '尚未回報': '上班睡覺？' }[s] || '認真點！', t: this.t + 2.6 };
+    this.steps = [['whackup', .45], ['whackdown', .16], ['whackup', .26], ['whackdown', .16], ['stand', 1.2]]; this.next();
+  }
+  sign(ok = true) { if (this.patrol || Math.hypot(this.o.position.x - this.seat.x, this.o.position.z - this.seat.z) > .1) { this.signLater = ok; this.endPatrol(); return; } // 巡邏中：先回座位再蓋章
+    this.ok = ok; this.steps = [['stampup', .5], ['stampdown', .55], ['stampup', .3], ['point', 2.2]]; this.next(); }
+  next() { const n = this.steps && this.steps.shift(); if (!n) { this.steps = null; this.plan = null; if (this.patrol) this.endPatrol(); return; } this.plan = { ...(this.spot || this.seat), act: n[0], t: 99 }; this.left = n[1]; this.wait = 99; this.second = false; this.w.go = this.plan; if (n[0] === 'stampdown') this.sealT = -.16; if (n[0] === 'whackdown' && this.patrol) this.patrol.p.hit(this.patrol.line); }
   update(dt, t) {
-    if (demo && !this.steps && (this.auto -= dt) <= 0) { this.auto = rnd(8, 12); this.sign(); }
+    if (demo && !this.steps && !this.patrol && (this.auto -= dt) <= 0) { this.auto = rnd(8, 12); this.sign(); }
+    if (!calm && !this.steps && !this.patrol && this.signLater === undefined && (this.roam -= dt) <= 0) this.startPatrol();
+    const P = this.patrol, g = this.plan;
+    if (P && !this.steps) {
+      P.tm += dt; const q = P.p.o.position;
+      if (P.tm > 25 || P.p.a.leave || P.p.state === '需要你') { this.flash = { txt: '算了，先回去', t: this.t + 2 }; this.endPatrol(); }
+      else if (g && g.whack) { if (Math.hypot(q.x - g.tx, q.z - g.tz) > .6) this.plan = null; else if (this.w.arrived && P.p.act !== 'walk') this.whack(); } // 他走開了就重新追；追到而且他停下來了才敲
+    }
     if (this.steps && (this.left -= dt) <= 0) this.next(); super.update(dt, t);
+    if (this.signLater !== undefined && !this.patrol && this.w.arrived && Math.hypot(this.o.position.x - this.seat.x, this.o.position.z - this.seat.z) < .1) { const ok = this.signLater; this.signLater = undefined; this.sign(ok); }
+    this.j.roll.visible = !!this.patrol;
     this.sealT += dt; const u = this.sealT, on = u > 0 && u < 2.2; seal.visible = on; if (on) { seal.material.map = this.ok ? sealM.ok : sealM.no; seal.scale.setScalar(u < .16 ? lerp(1.6, .78, u / .16) : .78); seal.position.set(BOSS.x + .85, 1.42 + Math.max(0, u - .7) * .3, BOSS.z + .1); seal.material.opacity = clamp((2.2 - u) / .6, 0, 1); }
   }
   bossTag() { const n = AGENTS.filter(needSign).length; this.dot.style.background = n ? '#c4491a' : '#f1cd62'; const nm = 'Ray' + (n ? '　' + n + ' 件等你蓋章' : ''); if (this.nm.textContent !== nm) this.nm.textContent = nm; this.el.classList.toggle('need', n > 0); const say = this.flash && this.t < this.flash.t ? this.flash.txt : ''; if (this.say.textContent !== say) this.say.textContent = say; }
