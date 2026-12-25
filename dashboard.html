@@ -4979,7 +4979,7 @@ class Walker {
   to(goal) { this.out = this.arrived && this.go && this.go.hop; this.go = goal; this.arrived = false; const p = this.o.position; if (calm) { p.set(goal.x, goal.y || 0, goal.z); this.path = []; return; } this.path = route(p.x, p.z, goal.x, goal.z); this.y0 = p.y; this.leg = null; }
   step(dt) { // 走一步，回傳是否正在走
     const p = this.o.position; if (!this.path.length) { if (this.go && !this.arrived) { this.arrived = true; p.y = this.go.y || 0; } if (this.go && this.go.face !== undefined) this.turn(this.go.face, dt * (this.tk ? 4.5 : 7)); return false; }
-    const n = this.path[0], dx = n[0] - p.x, dz = n[1] - p.z, L = Math.hypot(dx, dz), v = this.speed * dt, last = this.path.length === 1, y1 = last ? this.go.y || 0 : 0;
+    const n = this.path[0], dx = n[0] - p.x, dz = n[1] - p.z, L = Math.hypot(dx, dz), v = this.speed * dt, last = this.path.length === 1, y1 = n[2] !== undefined ? n[2] : last ? this.go.y || 0 : 0; // 路徑點可以帶高度（老闆走在高台上）
     if (!this.leg) this.leg = { L: Math.max(L, .01), y: p.y };
     if (L > .02) this.turn(Math.atan2(dx, dz), dt * (this.tk || 9));
     const u = clamp(1 - (L - v) / this.leg.L, 0, 1), hop = Math.abs(y1 - this.leg.y) > .25 || last && this.go.hop && this.path.length === 1 && this.leg.L < 1.6 || this.out; p.y = lerp(this.leg.y, y1, u * u * (3 - 2 * u)) + (hop ? Math.sin(u * Math.PI) * .28 : 0); this.hop = hop; this.hu = hop ? u : 0;
@@ -5134,7 +5134,16 @@ class Person {
 const sealTex = (t, c) => canvasTex(256, 256, g => { g.translate(128, 128); g.rotate(-.18); g.fillStyle = 'rgba(255,253,247,.94)'; g.beginPath(); g.arc(0, 0, 116, 0, 7); g.fill(); g.strokeStyle = g.fillStyle = c; g.lineWidth = 13; g.beginPath(); g.arc(0, 0, 106, 0, 7); g.stroke(); g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 89, 0, 7); g.stroke(); g.font = '900 74px "Microsoft JhengHei","Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, 4); });
 const sealM = { ok: sealTex('通過', '#d1322b'), no: sealTex('退回', '#4a5688') }, seal = new T.Sprite(new T.SpriteMaterial({ map: sealM.ok, transparent: true, depthTest: false, toneMapped: false })); seal.renderOrder = 20; seal.visible = false; scene.add(seal);
 class Boss extends Person {
-  constructor() { super({ id: 'ray', name: 'Ray', color: '#2d3358', desk: [BOSS.x, BOSS.z - .74 + .82] }, 0); this.boss = true; this.state = '待命'; this.seat.y = BY - .12; this.o.position.set(this.seat.x, BY - .12, this.seat.z); this.sealT = 9; this.auto = 4; this.roam = rnd(12, 20); this.o.scale.setScalar(1.4); }
+  constructor() { super({ id: 'ray', name: 'Ray', color: '#2d3358', desk: [BOSS.x, BOSS.z - .74 + .82] }, 0); this.boss = true; this.state = '待命'; this.seat.y = BY - .12; this.o.position.set(this.seat.x, BY - .12, this.seat.z); this.sealT = 9; this.auto = 4; this.roam = rnd(12, 20); this.o.scale.setScalar(1.4);
+    // 老闆桌幾乎和高台一樣寬：上下高台要沿著桌子後面走到高台左右兩端，不能直接穿過桌子
+    const w = this.w, to0 = w.to.bind(w), DZ = this.seat.z, onDais = (x, z) => x > -.4 && x < 3.7 && z > -5.5 && z < -3.5;
+    const EXITS = [[-.15, -.85], [3.45, 4.15]]; // [高台上的端點 x, 走下來的地面 x]，z 都是座位那一排
+    w.to = goal => {
+      to0(goal); const p = this.o.position, up = onDais(p.x, p.z), down = onDais(goal.x, goal.z); if (calm || up === down) return;
+      const far = up ? goal : p, E = EXITS.reduce((m, e) => Math.hypot(e[1] - far.x, DZ - far.z) < Math.hypot(m[1] - far.x, DZ - far.z) ? e : m);
+      w.path = up ? [[E[0], DZ, BY], [E[1], DZ, 0], ...route(E[1], DZ, goal.x, goal.z)] : [...route(p.x, p.z, E[1], DZ), [E[0], DZ, BY], [goal.x, goal.z]];
+    };
+  }
   choose() { if (this.patrol) return this.patrolGoal(); const n = this.last; return { ...this.seat, act: n === 'type' ? 'sitdrink' : 'type', t: n === 'type' ? rnd(4, 7) : rnd(9, 16) }; }
   // 巡邏：常常離開座位，拿紙捲去敲某個員工的頭（需要你的人已經站在老闆旁邊，不敲）
   startPatrol() {
