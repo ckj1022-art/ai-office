@@ -63,9 +63,18 @@
   - 寬度 480px 以下：派工作選人的名字不再斷行；359px 以下改成一欄
   - 實測（模擬尺寸）：375×812、320×640 名字都一行、不會左右滑；1280 寬的電腦版維持原樣
 
+- [x] 上傳到 GitHub（Claude 電腦版，2026-12-25）
+  - 公開倉庫：https://github.com/ckj1022-art/ai-office （`main` 分支）
+  - 手機網址（GitHub Pages）：看板 https://ckj1022-art.github.io/ai-office/dashboard.html ，測試頁 https://ckj1022-art.github.io/ai-office/
+  - 這台電腦已裝 Git 2.56.1、GitHub CLI 2.108.0，以 `ckj1022-art` 登入；commit 用 GitHub 的 noreply 信箱，不用私人信箱
+  - 上傳前檢查過：沒有電子郵件、金鑰、密碼或個資
+  - 實測：Pages 上的看板讀得到所有人的狀態
+  - **更新方式**：在 `小辦公室` 資料夾執行 `git add -A`、`git commit -m "說明"`、`git push`。不推送的話，手機上看到的是上一次上傳的狀態
+
 ## 還沒做
 
-- [ ] 看板手機版要在真的手機上試滑：模擬器只能確認設定生效，無法用真手指測捲動和轉視角
+
+- [ ] 看板手機版要在真的手機上試滑（可用上面的 Pages 網址）：模擬器只能確認設定生效，無法用真手指測捲動和轉視角
 
 - [ ] Codex、Gemini（Antigravity）、Claude 網頁版的專案或連線資料夾，要由使用者改成 `AI-Work\小辦公室`
 
