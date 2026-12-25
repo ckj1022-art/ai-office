@@ -1,12 +1,13 @@
 // Claude 電腦版專用狀態檔。格式說明見 AGENTS.md
 window.AI_STATUS.claude = {
   state: "已完成",
-  task: "修老闆出門穿過辦公桌",
-  done: "老闆改成沿桌子後面走到高台兩端再下來，回來也一樣，實測 6 次都沒穿過桌子",
-  files: ["dashboard.html", "HANDOFF.md", "status/claude.js"],
-  next: "看板還沒上傳，等你決定要不要上傳",
-  updated: "2026-12-25 23:24",
+  task: "做自然發音和 KK 音標練習網站",
+  done: "網站放在 AI-Work\\自然發音練習：認識發音、拼讀練習、三種小遊戲，手機直式測過（由另一個 Claude 電腦版工作階段製作，這裡補記）",
+  files: ["../自然發音練習/index.html", "../自然發音練習/README.md"],
+  next: "請你和小朋友聽聽看電腦語音清不清楚；要不要放上網讓手機用，等你決定",
+  updated: "2026-12-25 23:38",
   log: [
+    { time: "2026-12-25 23:38", text: "補記：做好自然發音和 KK 音標練習網站", done: true },
     { time: "2026-12-25 23:24", text: "修好老闆出門穿過辦公桌", done: true },
     { time: "2026-12-25 23:22", text: "開始修老闆出門穿過辦公桌" },
     { time: "2026-12-25 23:13", text: "老闆 Ray 會出門拿紙捲敲員工頭", done: true },
@@ -15,7 +16,5 @@ window.AI_STATUS.claude = {
     { time: "2026-12-25 23:02", text: "開始改成開工時也上傳狀態" },
     { time: "2026-12-25 22:59", text: "看板工作單改成新的上傳規則", done: true },
     { time: "2026-12-25 22:58", text: "開始改看板工作單的上傳規則" },
-    { time: "2026-12-25 21:12", text: "上傳到 GitHub 公開倉庫 ai-office，開好手機網址", done: true },
-    { time: "2026-12-25 20:59", text: "開始上傳到 GitHub：先安裝 Git" }
-  ]
+    { time: "2026-12-25 21:12", text: "上傳到 GitHub 公開倉庫 ai-office，開好手機網址", done: true }  ]
 };
