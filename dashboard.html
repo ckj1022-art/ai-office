@@ -5452,7 +5452,7 @@ function slip() {
     plan: ['先不要修改作品。把你的計畫列給我看，並把 ' + f + ' 改成「需要你」，等我同意再動手。', '我同意後只做這一項，做完實際測試，再把狀態改成「已完成」，並更新 HANDOFF.md。'],
     check: ['只檢查，不要修改作品檔案，只能更新 ' + f + '。', '把問題照嚴重程度列給我，再把狀態改成「需要你」，等我決定。'] }[way];
   const link = who === 'claudeWeb' ? ['請先連到我電腦上的「文件／AI-Work／小辦公室」資料夾。連不到就先停下來告訴我，不要自己猜內容。'] : [];
-  return [...link, '請用繁體中文回覆。先讀 AGENTS.md 和 HANDOFF.md，照規則把 ' + f + ' 更新為「執行中」，task 寫上這次的工作。', '', '【這次的工作】', job, ...(done ? ['', '【怎樣算完成】', done] : []), '', '【規則】', ...rule.map(x => '- ' + x), '- 不要改別人的 status 檔，不要推上 GitHub。'].join('\n');
+  return [...link, '請用繁體中文回覆。先讀 AGENTS.md 和 HANDOFF.md，照規則把 ' + f + ' 更新為「執行中」，task 寫上這次的工作。', '', '【這次的工作】', job, ...(done ? ['', '【怎樣算完成】', done] : []), '', '【規則】', ...rule.map(x => '- ' + x), '- 不要改別人的 status 檔。commit 和推上 GitHub 前先問我；我說「收工順便上傳」時，做完可以直接推。'].join('\n');
 }
 function jobView() {
   const muse = who === 'muse', busy = AGENTS.filter(a => a.id !== who && a.id !== 'muse' && dataOf(a).state === '執行中').map(a => a.name);
@@ -5484,7 +5484,7 @@ async function decide(ok) {
   if (!ok && !memo) { $('signWarn').textContent = '退回要寫原因，他才知道怎麼改。'; $('signNote').focus(); return; }
   note(a.id, ok ? '通過' : '退回');
   if (ok && !ask) { okd[a.id] = okKey(d); try { localStorage.setItem('office-ok', JSON.stringify(okd)); } catch (e) {} G.close(); boss.sign(true); p.flash = { txt: '謝謝老闆！', t: p.t + 5 }; apply(); return; } // 完工驗收：蓋章就好，不用貼
-  const t = ['請用繁體中文回覆。' + (ok ? '我看過了，同意你照提出的方式進行。' : '我看過了，這次先退回，請修改。'), '', '【這件事】', d.task || '（見你的上一則回覆）', ...(memo ? ['', ok ? '【我的補充】' : '【退回原因】', memo] : []), '', '【規則】', '- 先把 ' + f + ' 更新為「執行中」。', '- 只做這一項，做完實際測試，再把狀態改成「已完成」，並更新 HANDOFF.md。', '- 還有需要我決定的，就改成「需要你」並停下來問我。', '- 不要改別人的 status 檔，不要推上 GitHub。'].join('\n');
+  const t = ['請用繁體中文回覆。' + (ok ? '我看過了，同意你照提出的方式進行。' : '我看過了，這次先退回，請修改。'), '', '【這件事】', d.task || '（見你的上一則回覆）', ...(memo ? ['', ok ? '【我的補充】' : '【退回原因】', memo] : []), '', '【規則】', '- 先把 ' + f + ' 更新為「執行中」。', '- 只做這一項，做完實際測試，再把狀態改成「已完成」，並更新 HANDOFF.md。', '- 還有需要我決定的，就改成「需要你」並停下來問我。', '- 不要改別人的 status 檔。commit 和推上 GitHub 前先問我；我說「收工順便上傳」時，做完可以直接推。'].join('\n');
   $('signSlip').value = t; $('signOut').style.display = 'block'; $('signBtns').style.display = 'none'; $('signWarn').textContent = ''; const done = await copy(t, 'signSlip');
   $('signNext').textContent = (done ? '批示已複製。' : '沒辦法自動複製，請全選下面的文字複製。') + '打開 ' + WHERE[a.id] + '，貼到原本的對話，他就會繼續。'; $('signNext').scrollIntoView({ block: 'nearest' });
   const job = d.task || '批示'; sent[a.id] = { t: Date.now(), kind: ok ? '通過' : '退回', job: job.length > 24 ? job.slice(0, 23) + '…' : job }; keepSent(); boss.sign(ok); apply();
