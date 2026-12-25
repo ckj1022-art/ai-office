@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>狀態檔測試頁</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: #1e2430;
+      color: #f2f2f2;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .sub { margin: 0 0 16px; color: #b8c0cc; font-size: 0.9rem; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: #4a90e2;
+      color: #fff;
+    }
+    button:hover { filter: brightness(1.1); }
+    .bar label { color: #b8c0cc; font-size: 0.9rem; display: flex; gap: 6px; align-items: center; }
+    .summary { font-size: 0.95rem; }
+    .card {
+      margin-bottom: 14px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #2a3140;
+      border-left: 6px solid #6b7385;
+    }
+    .card.pass { border-left-color: #4caf7a; }
+    .card.warn { border-left-color: #e2a64a; }
+    .card.fail { border-left-color: #ff7a7a; }
+    .head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; margin-bottom: 8px; }
+    .name { font-size: 1.15rem; font-weight: 600; }
+    .file { color: #b8c0cc; font-size: 0.85rem; }
+    .badge { padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; background: #47506a; }
+    .pass .badge { background: #2f6b4c; }
+    .warn .badge { background: #7a5a22; }
+    .fail .badge { background: #8a3a3a; }
+    .info { color: #d6dbe3; font-size: 0.9rem; margin: 0 0 8px; line-height: 1.6; }
+    ul { margin: 0; padding-left: 0; list-style: none; }
+    li { font-size: 0.9rem; line-height: 1.7; }
+    li::before { display: inline-block; width: 1.6em; }
+    li.ok::before { content: "✔"; color: #4caf7a; }
+    li.warn::before { content: "▲"; color: #e2a64a; }
+    li.fail::before { content: "✖"; color: #ff7a7a; }
+    li.ok { color: #b8c0cc; }
+    .hide-ok li.ok { display: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>狀態檔測試頁</h1>
+    <p class="sub">檢查 <code>status</code> 資料夾裡每個 AI 的狀態檔，是否符合 AGENTS.md 的格式規則（看板 <code>dashboard.html</code> 就是讀這些檔案）。</p>
+
+    <div class="bar">
+      <button id="runBtn">重新檢查</button>
+      <label><input id="autoChk" type="checkbox" checked> 每 8 秒自動檢查</label>
+      <label><input id="okChk" type="checkbox" checked> 顯示通過的項目</label>
+      <span id="summary" class="summary" aria-live="polite"></span>
+    </div>
+
+    <div id="results"></div>
+  </main>
+
+  <script>
+    // 要檢查的 AI，與 dashboard.html 的名單一致
+    const AGENTS = [
+      { id: "claude", name: "Claude 電腦版" },
+      { id: "claudeWeb", name: "Claude 網頁版" },
+      { id: "codex", name: "Codex" },
+      { id: "gemini", name: "Gemini" },
+      { id: "muse", name: "Muse" }
+    ];
+    const STATES = ["執行中", "需要你", "待命", "已完成"];
+    const TIME_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;   // 2026-12-25 13:40
+    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;               // 只有日期（舊紀錄）
+    const SECRET_RE = /(密碼|password|passwd|api[_-]?key|token|secret|sk-[A-Za-z0-9]{8,})/i;
+
+    const resultsBox = document.getElementById("results");
+    const summary = document.getElementById("summary");
+    const autoChk = document.getElementById("autoChk");
+    const okChk = document.getElementById("okChk");
+    let timerId = null;
+    let running = false;
+
+    window.AI_STATUS = {};
+
+    // 載入一個狀態檔，回傳 { missing, syntaxError, data, extraKeys }
+    function loadOne(agent) {
+      return new Promise((resolve) => {
+        window.AI_STATUS = {};
+        let syntaxError = null;
+        const src = "status/" + agent.id + ".js";
+        // 狀態檔寫錯（例如少了括號）時，瀏覽器會在這裡回報
+        const onErr = (e) => {
+          if (e.filename && e.filename.includes(src)) {
+            syntaxError = e.message + "（第 " + e.lineno + " 行）";
+            e.preventDefault();
+          }
+        };
+        window.addEventListener("error", onErr);
+        const s = document.createElement("script");
+        const end = (missing) => {
+          window.removeEventListener("error", onErr);
+          s.remove();
+          const keys = Object.keys(window.AI_STATUS);
+          resolve({
+            missing,
+            syntaxError,
+            hasKey: Object.prototype.hasOwnProperty.call(window.AI_STATUS, agent.id),
+            data: window.AI_STATUS[agent.id],
+            extraKeys: keys.filter((k) => k !== agent.id)
+          });
+        };
+        s.onload = () => end(false);
+        s.onerror = () => end(true);
+        s.src = src + "?t=" + Date.now();
+        document.body.appendChild(s);
+      });
+    }
+
+    function parseTime(text) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?$/.exec(text);
+      if (!m) return null;
+      return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).getTime();
+    }
+
+    // 檢查一份狀態資料，回傳 [{ level: "ok"|"warn"|"fail", text }]
+    function check(agent, r) {
+      const out = [];
+      const ok = (t) => out.push({ level: "ok", text: t });
+      const warn = (t) => out.push({ level: "warn", text: t });
+      const fail = (t) => out.push({ level: "fail", text: t });
+
+      if (r.missing) { fail("找不到檔案 status/" + agent.id + ".js（或無法讀取）"); return out; }
+      ok("檔案讀得到");
+      if (r.syntaxError) { fail("程式寫法有錯：" + r.syntaxError); return out; }
+      ok("沒有語法錯誤");
+      if (r.extraKeys.length) fail("寫到了別人的欄位：" + r.extraKeys.join("、") + "（只能改自己的）");
+
+      const d = r.data;
+      if (!r.hasKey) { fail("檔案沒有設定 window.AI_STATUS." + agent.id); return out; }
+      if (d === null) { warn("目前是 null（看板會顯示「尚未回報」）"); return out; }
+      if (typeof d !== "object" || Array.isArray(d)) { fail("window.AI_STATUS." + agent.id + " 應該是一個物件 { ... }"); return out; }
+      ok("有設定 window.AI_STATUS." + agent.id);
+
+      // state
+      if (STATES.includes(d.state)) ok("state「" + d.state + "」是四種之一");
+      else fail("state「" + d.state + "」不是四種之一（" + STATES.join("、") + "）");
+
+      // 文字欄位
+      ["task", "done", "next"].forEach((k) => {
+        if (typeof d[k] === "string" && d[k].trim()) ok(k + " 有填");
+        else warn(k + " 沒有填");
+      });
+
+      // files
+      if (Array.isArray(d.files)) ok("files 是清單（" + d.files.length + " 個）");
+      else warn("files 應該是清單，例如 [\"index.html\"]");
+
+      // updated
+      const now = Date.now();
+      if (d.updated === "時間不明") ok("updated 寫「時間不明」");
+      else if (typeof d.updated === "string" && TIME_RE.test(d.updated)) {
+        ok("updated 時間格式正確");
+        if (parseTime(d.updated) > now + 60000) warn("updated「" + d.updated + "」比現在還晚，時間可能寫錯");
+      } else fail("updated「" + d.updated + "」格式不對，應為 2026-12-25 13:40 或「時間不明」");
+
+      // log
+      if (!Array.isArray(d.log)) {
+        fail("log 應該是清單");
+      } else {
+        if (d.log.length <= 10) ok("log 有 " + d.log.length + " 筆（最多 10 筆）");
+        else fail("log 有 " + d.log.length + " 筆，超過 10 筆");
+
+        let badShape = 0, dateOnly = 0, badTime = 0, future = 0, outOfOrder = false, prev = Infinity;
+        d.log.forEach((e) => {
+          if (!e || typeof e.text !== "string" || typeof e.time !== "string") { badShape++; return; }
+          let t = null;
+          if (TIME_RE.test(e.time)) t = parseTime(e.time);
+          else if (DATE_RE.test(e.time)) { dateOnly++; t = parseTime(e.time); }
+          else if (e.time !== "時間不明") badTime++;
+          if (t !== null) {
+            if (t > now + 60000) future++;
+            if (t > prev) outOfOrder = true;
+            prev = t;
+          }
+        });
+        if (badShape) fail("log 有 " + badShape + " 筆缺少 time 或 text");
+        if (badTime) fail("log 有 " + badTime + " 筆時間格式不對");
+        if (dateOnly) warn("log 有 " + dateOnly + " 筆只有日期、沒有時刻");
+        if (future) warn("log 有 " + future + " 筆時間比現在還晚");
+        if (outOfOrder) fail("log 順序不對，最新的要放最上面");
+        else if (!badShape && !badTime) ok("log 順序正確（最新在最上面）");
+
+        // updated 應不早於最新一筆 log
+        const first = d.log[0];
+        if (first && TIME_RE.test(first.time) && TIME_RE.test(d.updated || "") &&
+            parseTime(first.time) > parseTime(d.updated)) {
+          warn("最新一筆 log（" + first.time + "）比 updated（" + d.updated + "）還晚，updated 可能忘了改");
+        }
+      }
+
+      // 敏感字詞
+      const text = JSON.stringify(d);
+      if (SECRET_RE.test(text)) warn("內容出現疑似密碼或金鑰的字詞，請確認沒有寫入機密");
+      else ok("沒有看到疑似密碼或金鑰的字詞");
+
+      return out;
+    }
+
+    function render(rows) {
+      resultsBox.innerHTML = "";
+      let counts = { pass: 0, warn: 0, fail: 0 };
+      rows.forEach(({ agent, r, items }) => {
+        const level = items.some((i) => i.level === "fail") ? "fail"
+          : items.some((i) => i.level === "warn") ? "warn" : "pass";
+        counts[level]++;
+        const card = document.createElement("section");
+        card.className = "card " + level;
+
+        const head = document.createElement("div");
+        head.className = "head";
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = agent.name;
+        const file = document.createElement("span");
+        file.className = "file";
+        file.textContent = "status/" + agent.id + ".js";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = { pass: "通過", warn: "有提醒", fail: "有錯誤" }[level];
+        head.append(name, file, badge);
+        card.append(head);
+
+        const d = r.data;
+        if (d && typeof d === "object") {
+          const info = document.createElement("p");
+          info.className = "info";
+          info.textContent = "狀態：" + (d.state ?? "—") + "　工作：" + (d.task ?? "—") + "　更新：" + (d.updated ?? "—");
+          card.append(info);
+        }
+
+        const ul = document.createElement("ul");
+        items.forEach((i) => {
+          const li = document.createElement("li");
+          li.className = i.level;
+          li.textContent = i.text;
+          ul.append(li);
+        });
+        card.append(ul);
+        resultsBox.append(card);
+      });
+      const t = new Date();
+      const hhmm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") + ":" + String(t.getSeconds()).padStart(2, "0");
+      summary.textContent = "通過 " + counts.pass + "、有提醒 " + counts.warn + "、有錯誤 " + counts.fail + "（" + hhmm + " 檢查）";
+    }
+
+    async function runAll() {
+      if (running) return;
+      running = true;
+      const rows = [];
+      // 一個一個載入，避免互相蓋掉 window.AI_STATUS
+      for (const agent of AGENTS) {
+        const r = await loadOne(agent);
+        rows.push({ agent, r, items: check(agent, r) });
+      }
+      render(rows);
+      running = false;
+    }
+
+    function setAuto() {
+      clearInterval(timerId);
+      timerId = autoChk.checked ? setInterval(runAll, 8000) : null;
+    }
+
+    document.getElementById("runBtn").addEventListener("click", runAll);
+    autoChk.addEventListener("change", setAuto);
+    okChk.addEventListener("change", () => resultsBox.classList.toggle("hide-ok", !okChk.checked));
+
+    runAll();
+    setAuto();
+  </script>
+</body>
+</html>
