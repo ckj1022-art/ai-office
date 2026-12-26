@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 小辦公室｜協作中心</title>
+<style>
+:root{color-scheme:light;--bg:#f6f5f0;--ink:#25382f;--muted:#617169;--line:#dce2d7;--green:#27644d;--paper:#fffefa;--soft:#edf3e9;font:16px/1.5 system-ui,"Microsoft JhengHei",sans-serif}*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);margin:0}header,main{max-width:1120px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 12px}p{margin:5px 0;color:var(--muted)}button,a.action{font:inherit;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid #bac8bd;border-radius:8px;padding:9px 13px;text-decoration:none;display:inline-block}button.primary{background:var(--green);color:white;border-color:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}.bar,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.banner{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--paper);margin-bottom:20px}.banner strong{display:block}.banner p{margin:6px 0 12px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.metric{padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:10px}.metric b{display:block;font-size:26px;color:var(--green)}.metric span{font-size:13px;color:var(--muted)}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}input,select,textarea{font:inherit;border:1px solid #bac8bd;border-radius:8px;padding:9px 12px;background:white;color:var(--ink);width:100%}.filters select,.filters input{width:auto;max-width:100%}.filters input{flex:1;min-width:150px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.task{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:9px}.task h3{margin:0;font-size:18px;overflow-wrap:anywhere}.tag{display:inline-block;padding:3px 8px;border-radius:7px;font-size:12px;background:#e7ede6;color:#405247}.tag.wait{background:#fff0d6;color:#87590e}.tag.active{background:#dcece3;color:#245a45}.tag.done{background:#dcf0dc;color:#246739}.tag.blocked{background:#f1e7e2;color:#884b39}.eyeline{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:var(--muted)}.detail{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.detail b{display:block;color:var(--ink)}.task .actions{margin-top:auto}.empty{padding:25px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}dialog{max-width:620px;width:calc(100% - 28px);border:1px solid var(--line);border-radius:16px;padding:22px;color:var(--ink);background:var(--paper)}dialog::backdrop{background:#22352a73}label{display:block;font-size:13px;font-weight:bold;margin:10px 0}label input,label select,label textarea{margin-top:4px}textarea{min-height:65px;resize:vertical}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.error{color:#ad452f}#notice{min-height:25px;white-space:pre-wrap;overflow-wrap:anywhere}#copyText{min-height:180px}@media(max-width:680px){header,main{padding:16px}.summary{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}.pair{grid-template-columns:1fr}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div><h1>協作中心</h1><p>共用任務與工作交接</p></div><div class="bar"><a class="action" href="dashboard.html">回小辦公室</a><button id="cloudLogin" class="primary">雲端登入</button><button id="cloudLogout" hidden>雲端登出</button><button id="open">連接本機任務資料</button></div></header>
+<main>
+<section class="banner"><strong id="connection">尚未連接任務檔</strong><p id="location">請選擇小辦公室 / 協作資料 / tasks.json。任務資料可留在本機或登入私人雲端，不上傳公開 GitHub。連線後儲存才會更新共用檔，其他 AI 需讀取同一檔案。</p><div class="bar"><button id="refresh" disabled>重新讀取</button><button id="add" class="primary" disabled>新增任務</button><button id="export" disabled>匯出備份</button><input type="file" id="fallback" accept=".json,application/json" hidden></div><p id="notice" role="status" aria-live="polite"></p></section>
+<section class="summary" id="summary"></section>
+<div class="filters"><input id="query" placeholder="搜尋任務、專案或負責人" aria-label="搜尋任務"><select id="ownerFilter" aria-label="依負責人篩選"><option value="">所有負責人</option></select><select id="statusFilter" aria-label="依狀態篩選"><option value="">所有狀態</option><option>待接手</option><option>執行中</option><option>需要你</option><option>已完成</option><option value="blocked">等待前置任務</option></select></div>
+<div id="cards" class="cards"></div>
+</main>
+<dialog id="editor"><form id="editForm"><h2 id="editorTitle">新增任務</h2><input id="taskId" type="hidden"><div class="pair"><label>專案<input required id="project"></label><label>負責人<select id="owner"></select></label></div><label>任務名稱<input required id="title"></label><div class="pair"><label>狀態<select id="status"><option>待接手</option><option>執行中</option><option>需要你</option><option>已完成</option></select></label><label>前置任務 ID（逗號分隔）<input id="depends"></label></div><label>工作內容<textarea required id="description"></textarea></label><label>驗收條件<textarea required id="acceptance"></textarea></label><label>成果檔案（每行一個相對路徑）<textarea id="output"></textarea></label><label>交接紀錄 / 問題<textarea id="handoff"></textarea></label><p id="formError" class="error" role="alert"></p><div class="bar"><button type="button" id="cancel">取消</button><button class="primary" type="submit">儲存任務</button></div></form></dialog>
+<dialog id="loginDialog"><form id="loginForm"><h2>私人辦公室登入</h2><p>使用剛才在 Supabase 建立的看板帳號。登入資訊不會寫入本機檔案；登出或關閉頁面後需重新登入。</p><label>電子郵件<input id="loginEmail" type="email" autocomplete="username" required></label><label>密碼<input id="loginPassword" type="password" autocomplete="current-password" required></label><p id="loginError" class="error" role="alert"></p><div class="bar"><button type="button" id="loginCancel">取消</button><button class="primary" type="submit" id="loginSubmit">登入</button></div></form></dialog>
+<dialog id="copyDialog"><h2>工作單</h2><p>複製後貼給負責的 AI。工作單不會自動啟動其他 AI。</p><textarea id="copyText" readonly></textarea><div class="bar"><button id="copyClose">關閉</button><button id="copyAgain" class="primary">複製工作單</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const owners=['耿睿老師','Codex','Claude 電腦版','Claude 網頁版','Gemini','Muse','GPT'];
+const statuses=['待接手','執行中','需要你','已完成'];
+let data=null,handle=null,originalText='',importOnly=false,editingId=null,cloud=null,cloudVersion=null,cloudBusy=false,cloudPending=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toLocaleString('sv-SE',{timeZone:'Asia/Taipei'}).slice(0,16);
+function notice(message,error=false){$('notice').textContent=message;$('notice').className=error?'error':'';}
+function validate(obj){
+  if(!obj||obj.schemaVersion!==1||!Number.isInteger(obj.revision)||!Array.isArray(obj.tasks))throw Error('任務檔格式不正確');
+  const ids=new Set();
+  for(const t of obj.tasks){
+    if(!t||typeof t.id!=='string'||!t.id||ids.has(t.id)||!statuses.includes(t.status)||!Array.isArray(t.dependsOn)||!Array.isArray(t.output)||!['project','title','owner','description','acceptance','handoff','updated'].every(k=>typeof t[k]==='string')||![...t.dependsOn,...t.output].every(v=>typeof v==='string'))throw Error('任務格式有誤或 ID 重複');
+    ids.add(t.id);
+  }
+  const byId=new Map(obj.tasks.map(t=>[t.id,t]));
+  for(const t of obj.tasks){
+    const visit=(id,path)=>{if(path.has(id))throw Error('任務依賴循環：'+id);const item=byId.get(id);if(!item)throw Error('找不到前置任務：'+id);const next=new Set(path);next.add(id);item.dependsOn.forEach(d=>visit(d,next));};
+    visit(t.id,new Set());
+  }
+  return obj;
+}
+function load(text){data=validate(JSON.parse(text.replace(/^\uFEFF/,'')));originalText=text;draw();}
+const cloudURL='https://squtxrhlrtccprsnlfgo.supabase.co';
+const publicKey='sb_publishable_0kwLpoKgAUIzSXMSm7hqkg_Z6LSv1YM';
+async function cloudRequest(path,method='GET',body=null,auth=true,extra={}){
+  const headers={apikey:publicKey,...extra};if(body!==null)headers['Content-Type']='application/json';
+  if(auth){if(!cloud)throw Error('尚未登入雲端');await refreshSession();if(!cloud)throw Error('已登出');headers.Authorization='Bearer '+cloud.access_token;}
+  const res=await fetch(cloudURL+path,{method,headers,...(body===null?{}:{body:JSON.stringify(body)})});
+  const raw=await res.text();let result=null;try{result=raw?JSON.parse(raw):null;}catch(e){throw Error('雲端回應格式異常');}
+  if(!res.ok)throw Error(result?.message||result?.msg||result?.error_description||'雲端連線失敗（'+res.status+'）');
+  return result;
+}
+let refreshPromise=null;
+async function refreshSession(){
+  if(!cloud||Date.now()<cloud.expiresAt-60000)return;
+  if(!refreshPromise)refreshPromise=(async()=>{const old=cloud;try{const next=await cloudRequest('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:old.refresh_token},false);if(cloud===old)cloud={...next,expiresAt:Date.now()+next.expires_in*1000};}catch(e){if(cloud===old)disconnectCloud();throw Error('登入已過期，請重新登入。');}finally{refreshPromise=null;}})();
+  await refreshPromise;
+}
+function disconnectCloud(){
+  cloud=null;cloudVersion=null;cloudPending=false;data=null;originalText='';$('cloudLogin').hidden=false;$('cloudLogout').hidden=true;
+  $('location').textContent='可登入雲端任務中心，或連接本機 tasks.json。登入資訊只保留在本次頁面。';draw();
+}
+async function readCloud(silent=false){
+  if(!cloud||cloudBusy)return;cloudBusy=true;
+  try{
+    const rows=await cloudRequest('/rest/v1/office_workspace?select=version,payload,updated_at');
+    if(!cloud)return;
+    if(!Array.isArray(rows)||rows.length>1)throw Error('雲端資料筆數異常');
+    if(!rows.length){data=null;cloudVersion=null;draw();if(!silent)notice('帳號已登入。尚無任務，請先在家中電腦啟動雲端同步。');return;}
+    const row=rows[0];
+    if(Number(row.version)!==cloudVersion){validate(row.payload);cloudVersion=Number(row.version);load(JSON.stringify(row.payload));if(!silent)notice('已讀取雲端最新版本 '+cloudVersion+'。');}
+  }finally{cloudBusy=false;}
+}
+async function saveCloud(next){
+  if(!cloud||!Number.isInteger(cloudVersion))throw Error('沒有可編輯的雲端版本，請先同步。');
+  cloudPending=true;
+  try{
+    const version=cloudVersion;
+    const rows=await cloudRequest('/rest/v1/office_workspace?version=eq.'+version,'PATCH',{version:version+1,payload:next},true,{Prefer:'return=representation'});
+    if(!Array.isArray(rows)||rows.length!==1)throw Error('雲端資料已被其他 AI 修改。請取消編輯並重新讀取，避免覆蓋。');
+    cloudVersion=Number(rows[0].version);load(JSON.stringify(rows[0].payload));notice('已儲存雲端版本 '+cloudVersion+'。家中同步程式運作時會更新本機。');
+  }finally{cloudPending=false;}
+}
+$('cloudLogin').onclick=()=>{$('loginError').textContent='';$('loginPassword').value='';$('loginDialog').showModal();};
+$('loginCancel').onclick=()=>{$('loginPassword').value='';$('loginDialog').close();};
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();$('loginError').textContent='';$('loginSubmit').disabled=true;
+  try{
+    const result=await cloudRequest('/auth/v1/token?grant_type=password','POST',{email:$('loginEmail').value.trim(),password:$('loginPassword').value},false);
+    if(!result?.access_token||!result.refresh_token)throw Error('登入回應無效');
+    cloud={...result,expiresAt:Date.now()+result.expires_in*1000};cloudVersion=null;handle=null;importOnly=false;data=null;
+    $('cloudLogin').hidden=true;$('cloudLogout').hidden=false;$('location').textContent='私人雲端任務：登入後每 10 秒檢查更新。此頁不會自動執行 AI。';
+    $('loginDialog').close();await readCloud();
+  }catch(err){if(cloud){disconnectCloud();notice('雲端讀取失敗：'+err.message,true);}else{$('loginError').textContent='登入失敗：'+err.message;}}
+  finally{$('loginPassword').value='';$('loginSubmit').disabled=false;}
+};
+$('cloudLogout').onclick=()=>{disconnectCloud();notice('已清除此頁登入資訊。');};
+setInterval(()=>{if(cloud&&!cloudBusy&&!cloudPending&&!$('editor').open&&!$('loginDialog').open)readCloud(true).catch(e=>notice(e.message,true));},10000);
+function blocked(t){return t.dependsOn.some(id=>data.tasks.find(x=>x.id===id)?.status!=='已完成');}
+function draw(){
+  $('connection').textContent=cloud?(data?'雲端已連線 · 版本 '+cloudVersion:'雲端已登入 · 等待同步'):data?(importOnly?'已匯入（僅預覽／需匯出）':'已連接共用任務檔')+' · 版本 '+data.revision:'尚未連接任務檔';
+  $('refresh').disabled=!handle&&!cloud;$('add').disabled=!data;$('export').disabled=!data;
+  const ts=data?.tasks??[];
+  const counts=[['可接手',ts.filter(t=>t.status==='待接手'&&!blocked(t)).length],['執行中',ts.filter(t=>t.status==='執行中').length],['等待／需要你',ts.filter(t=>t.status==='需要你'||t.status==='待接手'&&blocked(t)).length],['已完成',ts.filter(t=>t.status==='已完成').length]];
+  $('summary').innerHTML=counts.map(([label,num])=>'<div class="metric"><span>'+label+'</span><b>'+num+'</b></div>').join('');
+  const prior=$('ownerFilter').value;const people=[...new Set([...owners,...ts.map(t=>t.owner)])];
+  $('ownerFilter').innerHTML='<option value="">所有負責人</option>'+people.map(x=>'<option>'+esc(x)+'</option>').join('');
+  $('ownerFilter').value=people.includes(prior)?prior:'';
+  const q=$('query').value.toLowerCase().trim(),sf=$('statusFilter').value,of=$('ownerFilter').value;
+  const visible=ts.filter(t=>(!q||[t.id,t.project,t.title,t.owner,t.description].join(' ').toLowerCase().includes(q))&&(!of||t.owner===of)&&(!sf||(sf==='blocked'?t.status==='待接手'&&blocked(t):t.status===sf)));
+  $('cards').innerHTML=visible.length?visible.map(t=>{
+    const waiting=t.status==='待接手'&&blocked(t),label=waiting?'等待前置任務':t.status;
+    const cls=waiting?'blocked':t.status==='已完成'?'done':t.status==='執行中'?'active':'wait';
+    const deps=t.dependsOn.map(id=>{const d=ts.find(x=>x.id===id);return id+' · '+(d?.title??'未知')+'（'+(d?.status??'失蹤')+'）';});
+    return '<article class="task"><div class="eyeline"><span>'+esc(t.id)+' · '+esc(t.project)+'</span><span class="tag '+cls+'">'+label+'</span></div><h3>'+esc(t.title)+'</h3><p>負責人：'+esc(t.owner)+'</p><div class="detail"><b>驗收條件</b>'+esc(t.acceptance)+'</div>'+(deps.length?'<div class="detail"><b>前置任務</b>'+esc(deps.join('\n'))+'</div>':'')+(t.output.length?'<div class="detail"><b>成果檔案</b>'+esc(t.output.join('\n'))+'</div>':'')+(t.handoff?'<div class="detail"><b>交接</b>'+esc(t.handoff)+'</div>':'')+'<div class="actions"><button data-edit="'+esc(t.id)+'">檢視／編輯</button><button class="primary" data-copy="'+esc(t.id)+'" '+(waiting||t.status==='已完成'?'disabled':'')+'>複製工作單</button></div></article>';
+  }).join(''):'<div class="empty">'+(data?'沒有符合篩選條件的任務。':'連接共用任務檔後即可查看與分派工作。')+'</div>';
+}
+async function readHandle(){if(!handle)return;load(await(await handle.getFile()).text());notice('已讀取最新任務資料。');}
+$('open').onclick=async()=>{
+  if(!window.showOpenFilePicker){$('fallback').click();return;}
+  try{const [selected]=await window.showOpenFilePicker({multiple:false,types:[{description:'共用任務 JSON',accept:{'application/json':['.json']}}]});const text=await(await selected.getFile()).text();validate(JSON.parse(text.replace(/^\uFEFF/,'')));if(cloud)disconnectCloud();handle=selected;importOnly=false;load(text);notice('已連線：'+selected.name+'。儲存時將確認最新版本。');}
+  catch(e){if(e.name!=='AbortError'){notice('無法直接連接：'+e.message+'。可先匯入 JSON，修改後匯出。',true);$('fallback').click();}}
+};
+$('fallback').onchange=async e=>{try{const text=await e.target.files[0].text();validate(JSON.parse(text.replace(/^\uFEFF/,'')));if(cloud)disconnectCloud();handle=null;importOnly=true;load(text);notice('目前是匯入模式；修改只在這個分頁內，請匯出 JSON 並手動替換原檔。');}catch(err){notice(err.message,true);}e.target.value='';};
+$('refresh').onclick=()=> (cloud?readCloud():readHandle()).catch(e=>notice(e.message,true));
+$('export').onclick=()=>{if(!data)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));a.download='tasks.json';a.click();URL.revokeObjectURL(a.href);};
+function formError(msg){$('formError').textContent=msg;}
+function edit(t){
+  editingId=t?.id??null;$('editorTitle').textContent=t?'編輯任務 '+t.id:'新增任務';$('taskId').value=editingId??'';
+  $('owner').innerHTML=[...new Set([...owners,t?.owner].filter(Boolean))].map(x=>'<option>'+esc(x)+'</option>').join('');
+  for(const key of ['project','title','owner','status','description','acceptance','handoff'])$(key).value=t?.[key]??({owner:'Codex',status:'待接手'}[key]??'');
+  $('depends').value=t?.dependsOn.join(', ')??'';$('output').value=t?.output.join('\n')??'';formError('');$('editor').showModal();
+}
+$('add').onclick=()=>edit(null);$('cancel').onclick=()=>$('editor').close();
+$('editForm').onsubmit=async e=>{
+  e.preventDefault();formError('');
+  try{
+    if(handle){const latest=await(await handle.getFile()).text();if(latest!==originalText){load(latest);$('editor').close();notice('其他 AI 已更新任務檔，已重新讀取。請重開任務再修改，避免覆蓋。',true);return;}}
+    if(cloudBusy)throw Error('雲端正在更新，請稍後再試。');const next=JSON.parse(JSON.stringify(data));
+    const t={id:editingId??'TASK-'+Date.now().toString(36).toUpperCase(),project:$('project').value.trim(),title:$('title').value.trim(),owner:$('owner').value,status:$('status').value,dependsOn:$('depends').value.split(/[,，\s]+/).filter(Boolean),description:$('description').value.trim(),acceptance:$('acceptance').value.trim(),output:$('output').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean),handoff:$('handoff').value.trim(),updated:now()};
+    if(!t.title||!t.project||!t.description||!t.acceptance)throw Error('請填寫名稱、專案、內容及驗收條件。');
+    const idx=next.tasks.findIndex(x=>x.id===t.id);if(idx>=0)next.tasks[idx]=t;else next.tasks.push(t);
+    validate(next);
+    if(t.status!=='待接手'&&t.dependsOn.some(id=>next.tasks.find(x=>x.id===id)?.status!=='已完成'))throw Error('前置任務尚未完成，不能開始或結案。');
+    if(t.status==='已完成'&&!t.handoff)throw Error('完成前請填寫交接結果與驗證情況。');
+    next.revision++;const text=JSON.stringify(next,null,2)+'\n';
+    if(cloud){await saveCloud(next);}else if(handle){const writable=await handle.createWritable();await writable.write(text);await writable.close();load(text);notice('已儲存到共用任務檔，版本 '+next.revision+'。');}
+    else{load(text);notice('已在分頁修改；請按匯出備份並手動替換原本 tasks.json。',true);}
+    $('editor').close();
+  }catch(err){formError(err.message);}
+};
+function makeSlip(t){return '請接手 AI-Work 共用任務 '+t.id+'。\n負責人：'+t.owner+'\n專案：'+t.project+'\n任務：'+t.title+'\n工作內容：'+t.description+'\n驗收條件：'+t.acceptance+'\n前置任務：'+(t.dependsOn.join(', ')||'無')+'\n\n請先在 AI-Work/小辦公室 讀 AGENTS.md、HANDOFF.md、協作規則.md 及最新的協作資料/tasks.json。確認自己是負責人，前置任務已完成後才領工，開工時更新自己任務與狀態檔。完成後記錄成果相對路徑、驗證結果及交接事項，勿更改其他人的任務、勿上傳私人資料。若無法連到共用目錄或需要我決定，立即回報；不要假裝已執行。';}
+async function copySlip(){try{await navigator.clipboard.writeText($('copyText').value);notice('工作單已複製。請貼到負責 AI 的對話。');}catch(e){$('copyText').select();notice('請手動複製選取的工作單。');}}
+$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.edit??b.dataset.copy;const t=data?.tasks.find(x=>x.id===id);if(!t)return;if(b.dataset.edit)edit(t);else if(!blocked(t)&&t.status!=='已完成'){$('copyText').value=makeSlip(t);$('copyDialog').showModal();copySlip();}};
+$('copyClose').onclick=()=>$('copyDialog').close();$('copyAgain').onclick=copySlip;
+$('query').oninput=draw;$('ownerFilter').onchange=draw;$('statusFilter').onchange=draw;
+draw();
+</script>
+</body></html>
