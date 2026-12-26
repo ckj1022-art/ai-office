@@ -2,11 +2,12 @@
 window.AI_STATUS.claude = {
   state: "需要你",
   task: "接手共用任務，等前一關完成",
-  done: "Node.js 已裝好，試建置成功；共用任務還沒開工",
+  done: "設好每小時自動領工，試跑正常；共用任務還沒開工",
   files: ["status/claude.js", "HANDOFF.md"],
-  next: "請先把前一關的工作單貼給 Codex，它完成後再叫我",
-  updated: "2026-12-26 14:03",
+  next: "請把前一關的工作單貼給 Codex，它完成後我會自己接手",
+  updated: "2026-12-26 14:11",
   log: [
+    { time: "2026-12-26 14:11", text: "設好每小時自動領工，試跑正常", done: true },
     { time: "2026-12-26 14:03", text: "裝好 Node.js，試建置成功", done: true },
     { time: "2026-12-26 13:59", text: "查看共用任務，前置任務未完成，先寫交接等你安排" },
     { time: "2026-12-25 23:52", text: "自然發音網站依你的決定先取消" },
@@ -15,7 +16,6 @@ window.AI_STATUS.claude = {
     { time: "2026-12-25 23:38", text: "補記：做好自然發音和 KK 音標練習網站", done: true },
     { time: "2026-12-25 23:24", text: "修好老闆出門穿過辦公桌", done: true },
     { time: "2026-12-25 23:22", text: "開始修老闆出門穿過辦公桌" },
-    { time: "2026-12-25 23:13", text: "老闆 Ray 會出門拿紙捲敲員工頭", done: true },
-    { time: "2026-12-25 23:06", text: "開始做老闆拿紙捲敲員工頭" }
+    { time: "2026-12-25 23:13", text: "老闆 Ray 會出門拿紙捲敲員工頭", done: true }
   ]
 };
